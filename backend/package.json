@@ -1,0 +1,17 @@
+{
+  "name": "@cipheracademy/backend",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=../.env.local src/api.mjs",
+    "test": "node --env-file-if-exists=../.env.local tests/check.mjs",
+    "db:init": "node --env-file-if-exists=../.env.local src/setup.mjs init",
+    "db:migrate": "node --env-file-if-exists=../.env.local src/setup.mjs migrate",
+    "db:verify": "node --env-file-if-exists=../.env.local src/setup.mjs verify"
+  },
+  "dependencies": {
+    "pg": "^8.23.1",
+    "sharp": "^0.35.6"
+  }
+}

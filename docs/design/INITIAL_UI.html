@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CipherAcademy · Design review</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#214edb;--red:#c62040;--ink:#101e44}
+body{margin:0;background:#8c8882;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+nav{color:#101010;padding:18px;text-align:center;font-size:14px}a{display:inline-block;padding:8px;color:inherit}
+article{max-width:940px;margin:0 auto 56px;background:white;box-shadow:6px 6px 0 #101e4460;overflow:hidden}
+header,footer,.tabs,.choice,.line,.actions,header strong{display:flex;align-items:center;gap:12px}
+header{padding:16px 5%;background:var(--blue);color:white;justify-content:space-between;flex-wrap:wrap}
+strong{font-size:22px;letter-spacing:-.6px}
+header i{background:#ed284b;width:38px;height:38px;display:grid;place-items:center;font:normal 30px/1 system-ui}
+header span{font-size:14px;border:1px solid #ffffff75;padding:10px 15px}
+.band{height:5px;background:repeating-linear-gradient(90deg,#ffffff35 0 4px,transparent 4px 8px),repeating-linear-gradient(#ffffff35 0 2px,transparent 2px 4px),#e52647}
+main{max-width:710px;padding:22px 24px 32px;margin:auto}
+.tabs{border-bottom:1px solid #dce3f4;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:#465573}
+.tabs span{padding:11px 0;border-bottom:3px solid transparent}
+.tabs .active{border-color:var(--red);color:var(--blue);font-weight:750}
+small{margin-left:auto;padding:4px 10px;background:#edf2ff;color:#193ab0;font-weight:650}
+h1{font-size:clamp(26px,4vw,36px);line-height:1.2;margin:22px 0 6px;letter-spacing:-1px}
+p{margin:6px 0 16px;color:#40506b}
+.clue{border-block:2px solid var(--blue);background:#eff4ff;color:#183eac;padding:14px 10px;text-align:center;margin-bottom:16px}
+.label{font-size:12px;font-weight:750;letter-spacing:1.4px;color:var(--red);text-transform:uppercase}
+.line{justify-content:center;gap:clamp(10px,4vw,32px);padding:6px 0}
+svg{width:36px;height:36px;fill:currentColor}
+.choice{background:white;border:1px solid #8595b8;min-height:60px;padding:0 14px;margin:10px 0;position:relative;justify-content:center}
+.choice b{position:absolute;left:0;inset-block:0;font-size:16px;background:#34559a;color:white;width:min(58px,14%);display:grid;place-items:center}
+.choice svg{height:26px}
+.choice:after{content:"›";position:absolute;right:5%;font-size:23px;color:var(--blue)}
+.focus{outline:3px solid var(--blue);outline-offset:2px}
+footer,.actions{justify-content:space-between;flex-wrap:wrap;margin-top:18px;font-weight:650;font-size:15px;color:var(--blue)}
+em,.primary{padding:11px 18px;font-style:normal}
+em{background:var(--red);color:white}
+.primary{background:var(--blue);color:white}
+aside{border-left:4px solid var(--red);background:#fff0f3;padding:14px;margin-top:14px}
+aside b{color:var(--red)}
+.phone{max-width:390px}
+.phone main{padding:14px 16px 22px}
+.phone header{padding:12px}.phone strong{font-size:19px}
+.phone .line{gap:8px} .phone header strong{gap:7px}
+:lang(km){font-family:"Khmer Sangam MN","Noto Sans Khmer",sans-serif;line-height:1.85;letter-spacing:0}
+.phone h1{font-size:25px;margin-top:14px}
+@media(max-width:520px){main{padding:14px}header strong{font-size:18px}.choice .line{gap:6px}.line{gap:10px}svg{width:30px}.tabs{gap:8px}}
+</style>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<path id="moon" d="M25 2A18 18 0 1 0 38 26A17 17 0 0 1 25 2"/>
+<path id="bird" d="M1 9Q12 8 23 18Q24 6 34 11L40 14L34 16Q32 32 14 30L3 35L8 25Q17 25 19 23Q6 22 1 9"/>
+<path id="star" d="M20 1L26 14L40 15L29 25L32 39L20 31L8 39L11 25L0 15L14 14Z"/>
+<path id="leaf" d="M5 34Q-2 5 36 3Q39 37 9 34L29 11Z"/>
+<g fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+<path id="t" d="M20 4L37 35H3Z" fill="none" stroke="currentColor" stroke-width="3.5"/>
+<circle id="o" cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="3.5"/>
+<rect id="s" x="5" y="5" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3.5"/>
+</g></defs></svg>
+<nav><b>Stage 2 · Static concepts</b> &nbsp; Only these review links navigate<br>
+<a href="#locker">01 Locker</a><a href="#hint">02 Retry + hint</a><a href="#found">03 Discovery</a><a href="#seal">04 Seal · Khmer mobile</a><a href="#done">05 Complete</a></nav>
+<article id="locker" class="" lang="en">
+<header><strong lang="en"><i>◈</i> CipherAcademy</strong><span>EN　·　ខ្មែរ</span></header><div class="band"></div><main>
+<div class="tabs">
+<span class="active">01 Locker</span>
+<span class="">02 Seal</span>
+<small>0 / 2 solved</small></div>
+<h1>Find the missing dispatch</h1>
+<p>The courier hid a message. Which locker matches the clue? Each picture has its own mark. Repeated pictures keep the same mark.</p>
+<div class="clue"><div class="label">The courier’s clue</div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#bird"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg></div>
+</div>
+<div class="choice"><b>A</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg></div></div>
+<div class="choice"><b>B</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg></div></div>
+<div class="choice"><b>C</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg></div></div>
+<footer><em>Show a hint</em>Skip to seal →</footer>
+</main></article>
+<article id="hint" class="" lang="en">
+<header><strong lang="en"><i>◈</i> CipherAcademy</strong><span>EN　·　ខ្មែរ</span></header><div class="band"></div><main>
+<div class="tabs">
+<span class="active">01 Locker</span>
+<span class="">02 Seal</span>
+<small>0 / 2 solved</small></div>
+<h1>Find the missing dispatch</h1>
+<p>The courier hid a message. Which locker matches the clue? Each picture has its own mark. Repeated pictures keep the same mark.</p>
+<div class="clue"><div class="label">The courier’s clue</div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#bird"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg></div>
+</div>
+<div class="choice focus"><b>A</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg></div></div>
+<div class="choice"><b>B</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg></div></div>
+<div class="choice"><b>C</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg></div></div>
+<p>Those marks don’t quite match. Try another locker.</p><aside><b>Hint 1 of 3</b>　 Which picture appears twice?</aside>
+<footer><em>Next hint</em>Skip to seal →</footer>
+</main></article>
+<article id="found" class="" lang="en">
+<header><strong lang="en"><i>◈</i> CipherAcademy</strong><span>EN　·　ខ្មែរ</span></header><div class="band"></div><main>
+<div class="tabs">
+<span class="active">✓ Locker</span>
+<span class="">02 Seal</span>
+<small>1 / 2 solved</small></div>
+<h1>Dispatch recovered</h1>
+<div class="clue"><div class="label">The courier’s clue</div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#bird"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#moon"/></svg></div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg></div>
+</div>
+<strong>Two moons, two squares</strong><p>The moon appears at both ends, so both ends need the same mark. The bird gets a different one. Giving each picture its own mark is called <b>substitution</b>.</p>
+<div class="actions"><span class="primary">Check the seal →</span> Replay locker</div>
+</main></article>
+<article id="seal" class="phone" lang="km">
+<header><strong lang="en"><i>◈</i> CipherAcademy</strong><span>ខ្មែរ　·　EN</span></header><div class="band"></div><main>
+<div class="tabs">
+<span class="">✓ ទូ</span>
+<span class="active">02 ត្រា</span>
+<small>1 / 2 បានដោះស្រាយ</small></div>
+<h1>តើត្រាមួយណាពិតប្រាកដ?</h1>
+<p>រូបនីមួយៗមានសញ្ញាផ្ទាល់ខ្លួន។ រូបដូចគ្នាប្រើសញ្ញាដូចគ្នា។ សូមជ្រើសរើសត្រាដែលត្រូវនឹងតម្រុយ។</p>
+<div class="clue"><div class="label">តម្រុយរបស់អ្នកនាំសារ</div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#leaf"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#leaf"/></svg></div>
+</div>
+<div class="choice"><b>ក</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg></div></div>
+<div class="choice"><b>ខ</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#s"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg></div></div>
+<div class="choice"><b>គ</b><div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg></div></div>
+<footer><em>មើលតម្រុយ</em>រំលង →</footer>
+</main></article>
+<article id="done" class="" lang="en">
+<header><strong lang="en"><i>◈</i> CipherAcademy</strong><span>EN　·　ខ្មែរ</span></header><div class="band"></div><main>
+<div class="tabs">
+<span class="">✓ Locker</span>
+<span class="active">✓ Seal</span>
+<small>2 / 2 solved</small></div>
+<h1>Dispatch recovered and verified</h1>
+<div class="clue"><div class="label">The courier’s clue</div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#leaf"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#star"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#leaf"/></svg></div>
+<div class="line"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#t"/></svg><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#o"/></svg></div>
+</div>
+<strong>Two matching pairs</strong><p>The leaves became circles. Both stars became triangles. The courier’s seal is genuine. Giving each picture its own mark is called <b>substitution</b>.</p>
+<div class="actions"><span class="primary">Replay locker</span> Replay seal</div>
+</main></article>
+</html>

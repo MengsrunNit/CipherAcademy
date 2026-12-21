@@ -1,0 +1,37 @@
+export const lockerHints = [
+  'Which picture appears twice?',
+  'The moon comes first and last.',
+  'Match the outer marks and look for a different middle mark.',
+] as const
+
+export const en = {
+  learn: 'Learn',
+  lesson: {
+    title: 'How ciphers work',
+    intro: 'A cipher is a rule for disguising a message. Imagine a courier who replaces each picture with a shape. This rule is called substitution.',
+    key: 'Try a different key',
+    keyText: 'The key tells you which shape stands for each picture. Swap the two shapes below. What changes? What stays the same?',
+    original: 'Original message', encrypted: 'Encrypted message', swap: 'Swap the key',
+    notice: 'The shapes change, but the first two marks still match. That repetition gives a codebreaker a clue.',
+    breaking: 'Think like a codebreaker',
+    explain: 'Reading a message with the key is decryption. Codebreaking means working out the message or the key from clues. Repetition tells you which pictures match, but it can’t tell you their names on its own.',
+    challenge: 'A new message',
+    question: 'The courier changed the key. You know the first picture is a bird. Which picture is last?',
+    retry: 'Look at the first and last marks. If the first one means bird, what does the same mark mean at the end?',
+    correct: 'Exactly! Both circles mean bird. One known picture helped you read another without the full key.',
+    practice: 'Use the same idea in the locker mission.',
+  },
+  home: 'Home', welcome: 'Apprentice training', headline: 'Crack your first code.',
+  story: 'A courier has hidden a message in one of three lockers. Can you spot the pattern and recover it?',
+  start: 'Start mission', browse: 'Browse missions',
+  missions: 'Missions', locker: 'Locker', solved: 'Solved', playing: 'In progress',
+  open: 'Open mission', review: 'Review solution', resume: 'Resume',
+  title: 'Find the missing dispatch', found: 'Dispatch recovered',
+  intro: 'The courier hid a message. Which locker matches the clue? Each picture has its own mark. Repeated pictures keep the same mark.',
+  clue: 'The courier’s clue', result: 'Two moons, two squares',
+  explanation: 'Both moons became squares, and the bird became a triangle. Replacing each picture with its own mark is called substitution.',
+  success: 'You found the dispatch in locker', retry: 'doesn’t match the clue. Compare the marks and try again.',
+  replay: 'Replay locker', hint: 'Hint', show: 'Show a hint', next: 'Next hint', all: 'All hints shown',
+  hints: lockerHints, letters: { a: 'A', b: 'B', c: 'C' },
+  symbols: { moon: 'moon', bird: 'bird', square: 'square', triangle: 'triangle', circle: 'circle' },
+}

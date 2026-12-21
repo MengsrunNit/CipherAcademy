@@ -1,0 +1,59 @@
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: cipheracademy
+    entrypoint: ["/bin/sh", "/opt/academy/postgres.sh"]
+    volumes:
+      - postgres_data:/var/lib/postgresql
+      - db_credentials:/run/academy
+      - ./docker/postgres.sh:/opt/academy/postgres.sh:ro
+      - ./docker/role.sql:/docker-entrypoint-initdb.d/10-role.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$(cat /run/academy/db-password) psql -h 127.0.0.1 -U cipheracademy -d cipheracademy -c 'SELECT 1' >/dev/null"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: 0.0.0.0
+      LOCAL_HTTP: "1"
+      ADMIN_PASSWORD: ${ACADEMY_ADMIN_PASSWORD:-}
+    volumes:
+      - db_credentials:/run/academy:ro
+      - app_data:/app/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8787/api/health').then(r => process.exit(r.ok ? 0 : 1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ACADEMY_PORT:-8088}:80"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 4s
+      retries: 10
+
+volumes:
+  postgres_data:
+  db_credentials:
+  app_data:
