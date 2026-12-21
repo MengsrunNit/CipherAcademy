@@ -1,42 +1,73 @@
 # CipherAcademy
 
-CipherAcademy helps beginners discover cryptography through stories, visual explanations and optional experiments in English and Khmer.
+**Learn cryptography through stories, illustrations, and hands-on experiments in English and Khmer (ភាសាខ្មែរ).**
 
-**Current priority** — The first collection opens with Enigma at `#/stories/enigma`. The [approved direction](docs/product/OPEN_DECISIONS.md) prioritizes reading over mission expansion. The optional path at `#/paths/secret-messages` connects the story to `#/concepts/encryption` and the existing experiment. The public dashboard is at `#/`, the searchable library at `#/library`, the editor at `#/admin` and the existing cipher activity at `#/learn`. Lesson 01 starts as a draft. See [local setup and self-hosting](docs/HOSTING.md) for the required Node API and PostgreSQL database.
+How can two people hear the same radio message, yet only one understands it? CipherAcademy starts with the story of Enigma, follows a private message from Phnom Penh to Kampot, and lets readers experiment with a cipher key. Beginners can start anywhere, without an account or a prerequisite quiz.
 
-## Quick start with Docker Compose
+[Quick start](#quick-start) · [Local development](#local-development) · [Architecture](docs/ARCHITECTURE.md) · [Self-hosting](docs/HOSTING.md)
 
-Install Docker Desktop or Docker Engine with Compose. From the project root, run
+## Quick start
+
+Install Docker Desktop or Docker Engine with Docker Compose. From the repository root, run
 
 ```sh
 docker compose up -d --build --wait
 ```
 
-Open [CipherAcademy](http://localhost:8088/) or the [article editor](http://localhost:8088/#/admin). To view your generated local admin password, run
+Open **[CipherAcademy at localhost:8088](http://localhost:8088/)**. Compose builds the website and starts Caddy, the Node.js API, and PostgreSQL 18. You only need Docker for this setup.
+
+### Explore the first collection
+
+[The World of Secret Messages](http://localhost:8088/#/paths/secret-messages) connects three independent activities.
+
+| Start with | What you'll discover |
+| --- | --- |
+| [The Enigma story](http://localhost:8088/#/stories/enigma) | How a wartime radio operator could copy every letter without understanding the message |
+| [What is encryption?](http://localhost:8088/#/concepts/encryption) | What happens to a private message between two phones |
+| [How ciphers work](http://localhost:8088/#/learn) | How changing a key changes the symbols in a message |
+
+Browse the [library](http://localhost:8088/#/library) by topic or article type, or try the optional [locker mission](http://localhost:8088/#/missions/locker). The header lets you switch languages, adjust text size, and choose a light or dark theme.
+
+### Edit and publish articles
+
+A fresh installation includes a bilingual example draft. To sign in to the [article editor](http://localhost:8088/#/admin), retrieve the password generated for your local installation.
 
 ```sh
 docker compose exec api cat /app/data/admin-password
 ```
 
-The first start builds Vue and starts Caddy, the Node API and PostgreSQL 18. Docker uses separate storage with one private example draft. It leaves your host database and `.env.local` alone. Run `docker compose down` to stop the stack and retain data. See [Docker setup](docs/HOSTING.md#docker-compose) for backups and configuration.
+Keep the password private. If you set `ACADEMY_ADMIN_PASSWORD`, use that value instead.
 
-## Repository layout
+The Tiptap editor supports images, captions, tables, and article previews. Publish standalone stories or organize lessons into modules and chapters. Saving a draft keeps the current public version visible until you publish both translations together.
 
-[Frontend](frontend/package.json) and [backend](backend/package.json) are separate npm workspaces in one repository. Run the commands below from the repository root. A single `npm ci` installs both applications using the shared lockfile.
+### Manage the local stack
 
-| Directory | Contents |
+| Command | Purpose |
 | --- | --- |
-| `frontend/` | Vue, TypeScript, Tiptap, Vite, UI tests and the Caddy image |
-| `backend/` | Node.js API, PostgreSQL, image handling, database setup and API tests |
-| `docker/` | PostgreSQL startup and role setup |
-| `docs/` | Architecture, hosting, design and seed articles |
-| `data/` | Local uploads and backups, ignored by Git |
+| `docker compose ps` | Check service health |
+| `docker compose logs --tail=50` | Inspect recent startup logs |
+| `docker compose down` | Stop the stack and retain its data |
+| `docker compose up -d --build --wait` | Rebuild and start after code changes |
 
-Add dependencies to the application that uses them with `npm install <package> --workspace=frontend` or `npm install <package> --workspace=backend`.
+> [!IMPORTANT]
+> Docker stores articles, uploads, and credentials in named volumes, separate from any PostgreSQL installation on your machine. Running `docker compose down -v` deletes those volumes. See the [backup instructions](docs/HOSTING.md#docker-compose) before removing them.
 
-## Local development without Docker
+## Architecture
 
-Use Node 22.23.3 from .nvmrc. From a fresh checkout with nvm installed, run the following commands.
+The frontend and backend are separate npm workspaces with one lockfile. The browser uses the same origin for the website and API. Caddy routes requests in Docker, and Vite proxies API requests during local development.
+
+| Directory | Responsibility |
+| --- | --- |
+| [frontend/](frontend/) | Vue 3, TypeScript, Tiptap, bilingual content, and Vitest tests |
+| [backend/](backend/) | Node.js API, PostgreSQL storage, image processing with Sharp, and integration tests |
+| [docker/](docker/) | PostgreSQL initialization and application role setup |
+| [docs/](docs/) | Architecture, deployment, product decisions, and example articles |
+
+The [architecture guide](docs/ARCHITECTURE.md) explains how published articles, private drafts, and built-in stories fit together.
+
+## Local development
+
+For development outside Docker, use PostgreSQL and the Node.js version pinned in [`.nvmrc`](.nvmrc). Run all commands from the repository root.
 
 ```sh
 nvm install
@@ -44,48 +75,27 @@ nvm use
 npm ci
 ```
 
-Follow the [two-terminal startup instructions](docs/HOSTING.md#local-development). For the locker, open Missions. Select the locker. Reveal hints as needed. After solving, choose Replay locker to try again without losing completion.
+1. [Configure PostgreSQL](docs/HOSTING.md#postgresql-setup) and set `DATABASE_URL` in `.env.local`. Run `npm run db:init` only for a new, empty database.
+2. Follow the [local sign-in setup](docs/HOSTING.md#local-development) to start `npm run api` with an admin password in the first terminal.
+3. Run `npm run dev` in a second terminal and open the URL printed by Vite.
 
-- `npm run dev` starts the frontend. `npm run api` starts the Node.js backend with the database and admin settings described in the hosting guide.
-- `npm test` runs frontend Vitest tests once.
-- `npm run test:api` runs backend integration checks in an isolated PostgreSQL schema.
-- `npm run typecheck` checks TypeScript and Vue components.
-- `npm run build` type-checks and builds the static site in `frontend/dist/`.
-- `npm run preview` serves the production build locally.
+Add dependencies to the workspace that uses them with `npm install <package> --workspace=frontend` or `npm install <package> --workspace=backend`.
 
-The initial dependency resolution hit an internal npm 10 error. If it recurs, use `npx --yes npm@11 ci` with the lockfile.
+### Tests and builds
 
-## Earlier game direction
-
-Players join a fictional Khmer codebreaking academy as apprentices. Secret-agent missions inspire the play, historical detective work inspires the learning, and a vintage 1940s atmosphere ties them together.
-
-[Product Decision 001](docs/product/OPEN_DECISIONS.md) puts complete beginners first. Players of any age or technical background can start for fun and discover cryptography through play. Accessible education for Khmer speakers is central to the experience, which welcomes an international audience.
-
-Phase 1 focuses on self-paced puzzles and discovery for English and Khmer speakers. Phase 2 introduces live group guessing games inspired by Kahoot.
-
-**Product Decision 002 — Progressive Discovery** establishes the learning philosophy **Play → Experiment → Discover → Understand**. Apprentices begin with visual mysteries and gradually discover patterns, substitution, and Caesar shifts. Technical names come after hands-on discovery.
-
-**Product Decision 003** sets three broad Phase 1 milestones. Evaluate the playable prototype before expanding to a complete introductory MVP, then review the MVP before growing the learning playground.
-
-**Product Decision 004** starts with English and Khmer guidance and visual puzzles that require no English proficiency. Later missions will introduce puzzles using Khmer script.
-
-**Product Decision 005 — Guided Freedom** gives players a recommended next mission and visible progress. They can explore, skip without penalty, and replay missions.
-
-**Product Decision 006 — Codebreaker → Experimenter → Cipher Creator → Challenger.** Phase 1 grows from solving missions to modifying ciphers, creating personal alphabets, and sharing encrypted challenges by link. Friends can play at different times.
-
-**Product Decision 007 — Modern Vintage Hybrid** brings a warm, mysterious Khmer academy to mobile and desktop. Accessible play takes priority over period decoration. The [Stage 2 revision](docs/product/DESIGN_DIRECTION.md) uses a modern red and blue interface with historical storytelling.
-
-## Product documents
-
-| Document | What it covers |
+| Command | Purpose |
 | --- | --- |
-| [Product vision](docs/product/PRODUCT_VISION.md) | Audience, problems, principles, and a sample mission |
-| [Product roadmap](docs/product/PRODUCT_ROADMAP.md) | Approved milestones, proposed MVP scope, exclusions, and later opportunities |
-| [Design direction](docs/product/DESIGN_DIRECTION.md) | Visual identity, cultural references, feedback, and language support |
-| [Open decisions](docs/product/OPEN_DECISIONS.md) | Approved decisions and remaining questions |
+| `npm test` | Run frontend tests |
+| `npm run test:api` | Run backend integration tests in a temporary PostgreSQL schema |
+| `npm run typecheck` | Check TypeScript and Vue components |
+| `npm run build` | Type-check and build the website into `frontend/dist/` |
+| `npm run preview` | Preview the compiled frontend locally |
 
-## Decision status
+## Product direction
 
-- **Confirmed** means the product owner has chosen this direction.
-- **Proposed** means an idea is available for review, including examples, targets, and suggested exclusions.
-- **Open** means a decision is still needed. A recommendation does not resolve it.
+The current focus is making cryptography accessible to beginners through bilingual stories and optional learning paths. The [roadmap](docs/product/PRODUCT_ROADMAP.md) covers future expansion into mathematics and computer science.
+
+- [Product vision](docs/product/PRODUCT_VISION.md) — Audience and learning goals
+- [Design direction](docs/product/DESIGN_DIRECTION.md) — Typography, reading preferences, and responsive layouts
+- [Product decisions](docs/product/OPEN_DECISIONS.md) — Approved priorities and open questions
+- [Hosting guide](docs/HOSTING.md) — Configuration, backups, migration, and HTTPS deployment
